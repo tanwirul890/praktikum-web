@@ -6,8 +6,7 @@ export default function LoadingInspirasi() {
       </p> 
       <div className="grid gap-4 md:grid-cols-2"> 
         {[1, 2, 3, 4].map((n) => ( 
-          <div key={n} className="h-28 rounded-xl bg-stone-200 animate
-pulse" /> 
+          <div key={n} className="h-28 rounded-xl bg-stone-200 animate-pulse" /> 
         ))} 
       </div> 
     </div> 

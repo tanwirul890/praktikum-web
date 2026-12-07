@@ -29,6 +29,15 @@ export async function PATCH(request, { params }) {
  
   try { 
     const body = await request.json(); 
+
+    // Latihan 1: harga yang dikirim harus angka lebih dari 0
+    if (body.harga !== undefined && !(typeof body.harga === 'number' && body.harga > 0)) {
+      return NextResponse.json(
+        { pesan: 'Harga harus berupa angka lebih dari 0.' },
+        { status: 400 }
+      );
+    }
+
     if (typeof body.tersedia === 'boolean') menu.tersedia = body.tersedia; 
     if (typeof body.harga === 'number' && body.harga > 0) menu.harga = 
 body.harga; 

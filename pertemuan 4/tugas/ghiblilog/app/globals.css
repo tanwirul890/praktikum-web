@@ -1,0 +1,16 @@
+@import "tailwindcss";
+
+@theme {
+  --color-krem: #f6f1e4;
+  --color-kertas: #fffdf7;
+  --color-garis: #ddd3bd;
+  --color-hutan: #24503f;
+  --color-lumut: #4f6d4e;
+  --color-tinta: #26302b;
+  --color-matahari: #e0a032;
+  --font-judul: Georgia, "Times New Roman", serif;
+}
+
+body {
+  font-family: "Segoe UI", Arial, sans-serif;
+}

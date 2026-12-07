@@ -13,6 +13,10 @@ export default function KatalogMenuClient() {
   const [harga, setHarga] = useState(''); 
   const [loading, setLoading] = useState(true); 
   const [pesanError, setPesanError] = useState(''); 
+  // Latihan 1: menu yang sedang diedit harganya, dan isi inputnya
+  const [idEdit, setIdEdit] = useState(null);
+  const [hargaBaru, setHargaBaru] = useState('');
+  const [pesanSukses, setPesanSukses] = useState('');
  
   async function muatMenu(kata = cari, kat = filterKategori) { 
     setLoading(true); 
@@ -75,6 +79,35 @@ export default function KatalogMenuClient() {
     muatMenu(cari, filterKategori); 
   } 
  
+  // Latihan 1: buka form edit harga pada satu kartu
+  function mulaiEdit(menu) {
+    setIdEdit(menu.id);
+    setHargaBaru(String(menu.harga));
+    setPesanError('');
+    setPesanSukses('');
+  }
+
+  // Latihan 1: kirim harga baru ke PATCH /api/menu/:id
+  async function handleSimpanHarga(e) {
+    e.preventDefault();
+    setPesanError('');
+    const res = await fetch(`/api/menu/${idEdit}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ harga: Number(hargaBaru) }),
+    });
+    const json = await res.json();
+    if (!res.ok) {
+      setPesanError(json.pesan || 'Gagal mengubah harga.');
+      return;
+    }
+    setIdEdit(null);
+    setPesanSukses(
+      `Harga ${json.data.nama} diubah menjadi Rp ${json.data.harga.toLocaleString('id-ID')}.`
+    );
+    muatMenu(cari, filterKategori);
+  }
+ 
   async function handleHapus(id) { 
     await fetch(`/api/menu/${id}`, { method: 'DELETE' }); 
     muatMenu(cari, filterKategori); 
@@ -90,38 +123,30 @@ export default function KatalogMenuClient() {
           <h1 className="text-2xl font-bold text-stone-900">Manajemen Menu 
 KopiKampus</h1> 
           <p className="text-sm text-stone-600"> 
-            Kelola daftar minuman dan camilan melalui Route Handler /api/
-menu. 
+            Kelola daftar minuman dan camilan melalui Route Handler /api/menu. 
           </p> 
         </div> 
         <div className="flex gap-3"> 
           <div className="rounded-xl border border-stone-200 bg-white px-4 
 py-2 text-center"> 
-            <div className="text-lg font-bold text
-stone-900">{daftarMenu.length}</div> 
-            <div className="text-[11px] font-semibold text
-stone-500">TOTAL MENU</div> 
+            <div className="text-lg font-bold text-stone-900">{daftarMenu.length}</div> 
+            <div className="text-[11px] font-semibold text-stone-500">TOTAL MENU</div> 
           </div>
            <div className="rounded-xl border border-stone-200 bg-white px-4 
 py-2 text-center"> 
-            <div className="text-lg font-bold text
-stone-900">{totalTersedia}</div> 
-            <div className="text-[11px] font-semibold text
-stone-500">TERSEDIA</div> 
+            <div className="text-lg font-bold text-stone-900">{totalTersedia}</div> 
+            <div className="text-[11px] font-semibold text-stone-500">TERSEDIA</div> 
           </div> 
           <div className="rounded-xl border border-stone-200 bg-white px-4 
 py-2 text-center"> 
-            <div className="text-lg font-bold text
-stone-900">{daftarMenu.length - totalTersedia}</div> 
-            <div className="text-[11px] font-semibold text
-stone-500">HABIS</div> 
+            <div className="text-lg font-bold text-stone-900">{daftarMenu.length - totalTersedia}</div> 
+            <div className="text-[11px] font-semibold text-stone-500">HABIS</div> 
           </div> 
         </div> 
       </div> 
  
       {/* Form Tambah Menu */} 
-      <form onSubmit={handleTambah} className="rounded-xl border border
-stone-200 bg-white p-5 shadow-sm space-y-3"> 
+      <form onSubmit={handleTambah} className="rounded-xl border border-stone-200 bg-white p-5 shadow-sm space-y-3"> 
         <h2 className="text-sm font-bold text-stone-900">Tambah Menu Baru 
 (POST /api/menu)</h2> 
         <div className="grid gap-3 md:grid-cols-4"> 
@@ -153,8 +178,7 @@ py-2 text-sm"
           /> 
           <button 
             type="submit" 
-            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font
-semibold text-white hover:bg-stone-800" 
+            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white hover:bg-stone-800" 
           > 
             + Simpan Menu
               </button> 
@@ -174,8 +198,7 @@ px-3 py-2 text-sm"
           /> 
           <button 
             onClick={() => muatMenu(cari, filterKategori)} 
-            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font
-semibold text-white" 
+            className="rounded-lg bg-stone-900 px-4 py-2 text-sm font-semibold text-white" 
           > 
             Cari 
           </button> 
@@ -200,16 +223,20 @@ border ${
       </div> 
  
       {pesanError && ( 
-        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text
-sm text-red-700"> 
+        <p className="rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700"> 
           {pesanError} 
         </p> 
       )} 
  
+      {pesanSukses && (
+        <p className="rounded-lg border border-green-200 bg-green-50 p-3 text-sm text-green-800">
+          {pesanSukses}
+        </p>
+      )}
+
       {/* Daftar Kartu Menu */} 
       {loading ? ( 
-        <p className="text-sm text-stone-500">Memuat data dari /api/
-menu...</p> 
+        <p className="text-sm text-stone-500">Memuat data dari /api/menu...</p> 
       ) : daftarMenu.length === 0 ? (
   <p className="text-sm text-stone-500">
     Tidak ada menu yang cocok.
@@ -242,12 +269,38 @@ menu...</p>
             {menu.nama}
           </h3>
 
-          <p className="text-sm font-semibold text-stone-700">
-            Rp {menu.harga.toLocaleString('id-ID')}
-          </p>
+          {idEdit === menu.id ? (
+            <form onSubmit={handleSimpanHarga} className="mt-2 flex flex-wrap gap-2">
+              <input
+                type="number"
+                aria-label={`Harga baru ${menu.nama}`}
+                value={hargaBaru}
+                onChange={(e) => setHargaBaru(e.target.value)}
+                autoFocus
+                className="w-32 rounded-lg border border-stone-300 bg-stone-50 px-3 py-1.5 text-sm"
+              />
+              <button
+                type="submit"
+                className="rounded-lg bg-stone-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-stone-800"
+              >
+                Simpan
+              </button>
+              <button
+                type="button"
+                onClick={() => setIdEdit(null)}
+                className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-50"
+              >
+                Batal
+              </button>
+            </form>
+          ) : (
+            <p className="text-sm font-semibold text-stone-700">
+              Rp {menu.harga.toLocaleString('id-ID')}
+            </p>
+          )}
         </div>
 
-        <div className="flex gap-2 border-t border-stone-100 pt-3">
+        <div className="flex flex-wrap gap-2 border-t border-stone-100 pt-3">
           <button
             onClick={() => handleToggleStatus(menu)}
             className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
@@ -255,6 +308,13 @@ menu...</p>
             {menu.tersedia
               ? 'Tandai Habis (PATCH)'
               : 'Tandai Tersedia (PATCH)'}
+          </button>
+
+          <button
+            onClick={() => mulaiEdit(menu)}
+            className="rounded-lg border border-stone-300 px-3 py-1.5 text-xs font-semibold text-stone-800 hover:bg-stone-50"
+          >
+            Edit Harga (PATCH)
           </button>
 
           <button
