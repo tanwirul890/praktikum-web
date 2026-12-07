@@ -1,0 +1,56 @@
+/* app/globals.css */
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-jakarta);
+  --font-display: var(--font-bebas);
+  --font-jp: var(--font-noto-jp);
+}
+
+@theme {
+  --color-ink: #07070c;
+  --color-panel: #11111a;
+  --color-line: #23233a;
+  --color-sakura: #ff3d7f;
+  --color-neon: #ffd23f;
+
+  --animate-marquee: marquee 35s linear infinite;
+  --animate-float: float 6s ease-in-out infinite;
+
+  @keyframes marquee {
+    from { transform: translateX(0); }
+    to { transform: translateX(-50%); }
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0) rotate(var(--tilt, 0deg)); }
+    50% { transform: translateY(-10px) rotate(var(--tilt, 0deg)); }
+  }
+}
+
+body {
+  background-color: var(--color-ink);
+  color: #e5e7eb;
+  /* tekstur titik halftone khas manga */
+  background-image: radial-gradient(rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 18px 18px;
+}
+
+::selection {
+  background: var(--color-sakura);
+  color: white;
+}
+
+/* Garis kecepatan (speed lines) untuk hero */
+.speed-lines {
+  background-image: repeating-conic-gradient(
+    from 0deg at 80% 50%,
+    rgba(255, 255, 255, 0.06) 0deg 2deg,
+    transparent 2deg 9deg
+  );
+}
+
+/* Teks berstroke ala judul manga */
+.text-stroke {
+  -webkit-text-stroke: 2px var(--color-neon);
+  color: transparent;
+}
